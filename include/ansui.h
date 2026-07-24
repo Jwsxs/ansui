@@ -152,9 +152,17 @@ typedef struct ANSUI_CONFIG {
   ANSUI_PIXEL_BG_COLOR bg_color;   // = ANSUI_PIXEL_COLOR_BG_BRED;
 } ANSUI_CONFIG;
 
-typedef struct ANSUI_CONFIG_GLOBAL {
+
+typedef union {
+  struct {
+    uint32_t fps_max: 31;
+    uint32_t vsync: 1;
+  };
   ANSUI_PIXEL_BG_COLOR clear_color;
 } ANSUI_CONFIG_GLOBAL;
+
+inline void ansuiSetFPS(ANSUI_CONFIG_GLOBAL* cfg, uint32_t fps);
+inline void ansuiSetVSYNC(ANSUI_CONFIG_GLOBAL* cfg, int toggle);
 
 // === OBJECT
 typedef struct ANSUI_OBJECT {

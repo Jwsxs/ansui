@@ -153,6 +153,19 @@ static void _iansuiFillPixelArray(ANSUI_CONFIG *cfg, ANSUI_PIXEL *pxa) {
 
 static int8_t ansuiChangePixelArray(ANSUI_PIXEL *pxa, ANSUI_PIXEL *new_pxa) {}
 
+// === CONFIG
+
+#define VSYNC_BIT 0x80000000
+#define FPS_MASK  0x7FFFFFFF
+
+inline void ansuiSetFPS(ANSUI_CONFIG_GLOBAL* cfg, uint32_t fps) {
+  *cfg = (*cfg & VSYNC_BIT) | (fps & FPS_MASK); // max fps of 2147483648
+}
+
+inline void ansuiSetVSYNC(ANSUI_CONFIG_GLOBAL* cfg, int toggle) {
+  *cfg = toggle ? (*cfg | VSYNC_BIT) : (*cfg & ~ VSYNC_BIT);
+}
+
 // === OBJECT
 
 // What is something that could differentiate OBJS from WINDOWS ?
@@ -265,6 +278,8 @@ static float _icalcGetFPS() {
   return (1.0 / _id);
 }
 
+// I'll be saving this for later cases of comparison => if somehow manage to optimize even more
+
 /*
 [[gnu::noinline]] uint8_t _cmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2) {
         if (px1.c != px2.c) return 0;
@@ -282,7 +297,8 @@ extern uint8_t _icmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2);
 
 static char *buffer = NULL;
 static int last_bufsz = 0;
-int8_t ansuiRender(ANSUI_WIN *win) {
+// TODO: renderization will be set as internal, for FPS_MAX setting on global config
+int8_t _iansuiRender(ANSUI_WIN *win) {
   // NOTE: Basically all we need is a formated buffer and therefore a pointer to
   // it
   int char_bufsz =
@@ -335,5 +351,8 @@ int8_t ansuiRender(ANSUI_WIN *win) {
          sizeof(ANSUI_PIXEL) * win->cfg->w * win->cfg->h);
   return ANSUI_SUCCESS;
 }
+
+// NOTE: Send all windows to a possible array (?) and then draw everything
+int8_t ansuiDraw();
 
 void ansuiClear(ANSUI_PIXEL_BG_COLOR c) { printf("\033[%dm\033[2J\033[1H", c); }
