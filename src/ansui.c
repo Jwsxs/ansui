@@ -71,7 +71,7 @@ ANSUI_KEY ansuiGetKey() {
 }
 
 // === ATTRIBUTES
-
+// Could first load Win as bordered
 static ANSUI_CONFIG *_iloadWinDefaultConfig() {
   ANSUI_CONFIG *cfg = malloc(sizeof(ANSUI_CONFIG));
   cfg->x = 0;
@@ -81,21 +81,44 @@ static ANSUI_CONFIG *_iloadWinDefaultConfig() {
   cfg->c = ' ';
   cfg->char_color = CH_BBLACK;
   cfg->bg_color = BG_BRED;
+  return cfg;
+}
 
+// Could first load Obj full opaque
+static ANSUI_CONFIG *_iloadObjDefaultConfig() {
+  ANSUI_CONFIG *cfg = malloc(sizeof(ANSUI_CONFIG));
+  cfg->x = 5;
+  cfg->y = 5;
+  cfg->w = 5;
+  cfg->h = 5;
+  cfg->c = 'o';
+  cfg->char_color = CH_BBLACK;
+  cfg->bg_color = BG_BGREEN;
+  return cfg;
+}
+
+static ANSUI_CONFIG_GLOBAL *_iloadGlobConfigDefaultConfig() {
+  ANSUI_CONFIG_GLOBAL *cfg = malloc(sizeof(ANSUI_CONFIG_GLOBAL));
+  cfg->clear_color = BG_RESET;
   return cfg;
 }
 
 void *ansuiLoadDefaultConfig(ANSUI_LOAD_ATTR attr) {
-  ANSUI_CONFIG *win_cfg;
+  void *cfg; // void* will be pointing to anything
+
   // HACK: MAYBE USE THOSE BITS CHECKER TO GET THEM VALUES
   switch (attr) {
   case ANSUI_LOAD_GLOBAL_ATTR:
-    // return malloc(sizeof(ANSUI_CONFIG_GLOBAL));
+    cfg = _iloadGlobConfigDefaultConfig();
+    break;
   case ANSUI_LOAD_WINDOW_ATTR:
-    win_cfg = _iloadWinDefaultConfig();
-    return win_cfg;
+    cfg = _iloadWinDefaultConfig();
     break; // QT: Is this needed?
+  case ANSUI_LOAD_OBJECT_ATTR:
+    cfg = _iloadObjDefaultConfig();
+    break;
   }
+  return cfg;
 }
 
 // === UTIL
@@ -128,8 +151,11 @@ static void _iansuiFillPixelArray(ANSUI_CONFIG *cfg, ANSUI_PIXEL *pxa) {
   }
 }
 
+static int8_t ansuiChangePixelArray(ANSUI_PIXEL *pxa, ANSUI_PIXEL *new_pxa) {}
+
 // === OBJECT
 
+// What is something that could differentiate OBJS from WINDOWS ?
 ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg) {
   ANSUI_OBJECT *obj = malloc(sizeof(ANSUI_OBJECT));
   obj->cfg = cfg;
@@ -137,7 +163,7 @@ ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg) {
   obj->pxa = malloc(sizeof(ANSUI_PIXEL) * obj->cfg->w * obj->cfg->h);
 
   // QT: Should object have any flags?
-
+  //     If so, which flags should be?
   _iansuiFillPixelArray(obj->cfg, obj->pxa);
   return obj;
 }
@@ -239,17 +265,20 @@ static float _icalcGetFPS() {
   return (1.0 / _id);
 }
 
+/*
 [[gnu::noinline]] uint8_t _cmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2) {
-	if (px1.c != px2.c) return 0;
-	if (px1.bg_color != px2.bg_color) return 0;
-	if (px1.char_color != px1.char_color) return 0;
-	return 1;
+        if (px1.c != px2.c) return 0;
+        if (px1.bg_color != px2.bg_color) return 0;
+        if (px1.char_color != px1.char_color) return 0;
+        return 1;
 }
+*/
+
 // Comparing these is be dramatically improved on x86-side
 // These are comparing:
 //    on C: 8 bits + the size decided to go on with them, one at a time
 //    on ASM: 32 bits in a single instruction, being ~19.76% faster
-// extern uint8_t _icmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2);
+extern uint8_t _icmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2);
 
 static char *buffer = NULL;
 static int last_bufsz = 0;
@@ -279,7 +308,7 @@ int8_t ansuiRender(ANSUI_WIN *win) {
 
   for (int h = 0; h < win->cfg->h; h++) {
     for (int w = 0; w < win->cfg->w; w++) {
-      if (_cmpPixels(win->prev_pxa[i], win->pxa[i]) != 1) {
+      if (_icmpPixels(win->prev_pxa[i], win->pxa[i]) != 1) {
         // TODO: Instead of directly parse them as integers, could get a
         fb += snprintf(buffer + fb, bufsz - fb, "\e[%d;%dH\033[%dm\033[%dm%c",
                        win->cfg->y + h, win->cfg->x + w, win->pxa[i].bg_color,

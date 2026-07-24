@@ -1,9 +1,23 @@
+#   around the 5th test:
 #   Size: 3 bytes, 1 byte alignment
 #   27.94% on C 3 whole comparisons
 #   5.52% on ASM 1 simpl comparison
 
+#   around the 10th test:
+#   Size: 3 bytes, 1 byte alignment
+#   47.64% on C 3 whole comparisons
+#   5.64% on ASM 1 simpl comparison
+
 #   Free'd up to 22.5% of total exe
 #   time for other kernel work.
+
+#   GodBolt.org generates the scrip
+#   as cmp %esi, %edi, and then and
+#   edi with 2^12, later on sete ax
+#   for return...
+
+#   could be really faster, but ill
+#   stick with what i have for now.
 
 .text
 .globl _icmpPixels

@@ -16,7 +16,9 @@
 #define ANSUI_INIT_H
 #ifdef ANSUI_INIT_H
 
-typedef enum {
+// NOTE: All flags are probably staying max 8 bits
+//       Until I see any kind of possibility to have more than 8
+typedef enum : uint8_t {
   ANSUI_FLAG_NONE = 0b0000u,
   // ANSUI_FLAG_DEBUG	= 0b0000u, // TODO: Find any use for this => or just
   // remove it total
@@ -128,14 +130,14 @@ typedef struct {
 
 // === ATTRIBUTES
 // NOTE: These attributes are like flags, not variables to be handled but
-// something
-//	 that's used as a way of giving it the life it deserves.
+// something that's used as a way of giving it the life it deserves.
 
 // NOTE: Which config attribute to load to
 typedef enum {
-  ANSUI_LOAD_GLOBAL_ATTR,
-  ANSUI_LOAD_WINDOW_ATTR,
-} ANSUI_LOAD_ATTR;
+  ANSUI_LOAD_GLOBAL_ATTR = 0b0001u,
+  ANSUI_LOAD_WINDOW_ATTR = 0b0010u,
+  ANSUI_LOAD_OBJECT_ATTR = 0b0100u,
+} ANSUI_LOAD_ATTR; // god bless this font keeping them text all on the same size
 
 void *ansuiLoadDefaultConfig(ANSUI_LOAD_ATTR attr);
 
@@ -151,12 +153,10 @@ typedef struct ANSUI_CONFIG {
 } ANSUI_CONFIG;
 
 typedef struct ANSUI_CONFIG_GLOBAL {
-  ANSUI_PIXEL_BG_COLOR
-  clear_color; // = ANSUI_PIXEL_RESET_COLOR; => HACK: CLEAR IT ON BACKGROUND
+  ANSUI_PIXEL_BG_COLOR clear_color;
 } ANSUI_CONFIG_GLOBAL;
 
 // === OBJECT
-
 typedef struct ANSUI_OBJECT {
   ANSUI_CONFIG *cfg;
   ANSUI_PIXEL *pxa;
