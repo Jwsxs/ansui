@@ -21,7 +21,7 @@ if [ -f "$OBJ" ]; then
 	rm "$OBJ"
 fi
 
-gcc "$1" "../src/$SRC" "../src/$ASM_SRC" -lm -o "$OBJ" || exit 1
+gcc -g -O0 "$1" "../src/$SRC" "../src/$ASM_SRC" -lm -o "$OBJ" || exit 1
 
 if [ -f "$OBJ" ]; then
 	echo -e "Running \033[1m$1\033[0m"

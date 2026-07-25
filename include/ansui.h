@@ -10,25 +10,49 @@
 #define ANSUI_TRUE 1
 #define ANSUI_FALSE 0
 
-#define ANSUI_SUCCESS 0
-#define ANSUI_ERROR -1
+typedef enum {
+  ANSUI_STATUS_SUCCESS,
+  ANSUI_STATUS_ERROR_TERMINAL_WINDOW_AMOUNT,
+
+  ANSUI_STATUS_ERROR_MISSING_CANVAS,
+  ANSUI_STATUS_ERROR_NULL_CANVAS,
+
+  ANSUI_STATUS_ERROR_MISSING_WINDOW,
+  ANSUI_STATUS_ERROR_NULL_WINARR,
+} ANSUI_STATUS;
+
+typedef enum {
+  ANSUI_WARNING_WRONG_BACKEND,
+  ANSUI_WARNING_NULL_OBJARR,
+} ANSUI_WARNING;
 
 #define ANSUI_INIT_H
 #ifdef ANSUI_INIT_H
 
 // NOTE: All flags are probably staying max 8 bits
 //       Until I see any kind of possibility to have more than 8
-typedef enum : uint8_t {
-  ANSUI_FLAG_NONE = 0b0000u,
-  // ANSUI_FLAG_DEBUG	= 0b0000u, // TODO: Find any use for this => or just
-  // remove it total
 
-  ANSUI_FLAG_DEBUG = 0b0001u,
-  ANSUI_FLAG_INPUT = 0b0010u,
-  ANSUI_FLAG_VIDEO = 0b0100u, // TODO: texture mapping support
+// === BACKEND
+typedef enum : uint8_t {
+  ANSUI_TERMINAL_BACKEND = 0b0001u,
+  ANSUI_SDL_BACKEND = 0b0010u,
+} ANSUI_BACKEND_TYPE;
+
+struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend);
+
+typedef enum : uint16_t {
+  ANSUI_FLAG_TERMINAL_NONE = 0x0000u,
+  ANSUI_FLAG_TERMINAL_DEBUG = 0x0001u, // 0b0001
+  ANSUI_FLAG_TERMINAL_INPUT = 0x0002u, // 0b0010
+  ANSUI_FLAG_TERMINAL_VIDEO = 0x0004u, // TODO: texture mapping support // 0b0100
+
+  ANSUI_FLAG_SDL_NONE = 0x0000u,
+  ANSUI_FLAG_SDL_DEBUG = 0x0100u,
+  ANSUI_FLAG_SDL_INPUT = 0x0200u,
+  ANSUI_FLAG_SDL_VIDEO = 0x0400u, // TODO: texture mapping support
 } ANSUI_FLAG;
 
-struct winsize *ansuiInit(ANSUI_FLAG flag);
+void *ansuiInitFlag(ANSUI_FLAG flag);
 
 #endif // ANSUI_INIT_H
 
@@ -89,33 +113,45 @@ ANSUI_KEY ansuiGetKey();
 // ANSUI_PIXEL_CH_COLOR;
 
 typedef enum : uint8_t {
-  CH_RRED = 91,   // = "\e[0;91m",
-  CH_RGREEN = 92, // = "\e[0;92m",
-  CH_RBLUE = 94,  // = "\e[0;94m",
-  CH_RBLACK = 90, // = "\e[0;90m",
-  CH_RWHITE = 97, // = "\e[0;97m",
+  CH_BLACK = 30,
+  CH_RED = 31,
+  CH_GREEN = 32,
+  CH_YELLOW = 33,
+  CH_BLUE = 34,
+  CH_MAGENTA = 35,
+  CH_CYAN = 36,
+  CH_WHITE = 37,
 
-  CH_BRED = 191,   // = "\e[1;91m",
-  CH_BGREEN = 192, // = "\e[1;92m",
-  CH_BBLUE = 194,  // = "\e[1;94m",
-  CH_BBLACK = 190, // = "\e[1;90m",
-  CH_BWHITE = 197, // = "\e[1;97m",
+  CH_BRIGHTBLACK = 90,
+  CH_BRIGHTRED = 91,
+  CH_BRIGHTGREEN = 92,
+  CH_BRIGHTYELLOW = 93,
+  CH_BRIGHTBLUE = 94,
+  CH_BRIGHTMAGENTA = 95,
+  CH_BRIGHTCYAN = 96,
+  CH_BRIGHTWHITE = 97,
 } ANSUI_PIXEL_CH_COLOR;
 
 typedef enum : uint8_t {
-  BG_RBLACK = 40, // = "\e[0;40m",
-  BG_RRED = 41,   // = "\e[0;41m",
-  BG_RGREEN = 42, // = "\e[0;42m",
-  BG_RBLUE = 44,  // = "\e[0;44m",
-  BG_RWHITE = 47, // = "\e[0;47m",
+  BG_BLACK = 40,
+  BG_RED = 41,
+  BG_GREEN = 42,
+  BG_YELLOW = 43,
+  BG_BLUE = 44,
+  BG_MAGENTA = 45,
+  BG_CYAN = 46,
+  BG_WHITE = 47,
 
-  BG_BBLACK = 100, // = "\e[0;100m",
-  BG_BRED = 101,   // = "\e[0;101m",
-  BG_BGREEN = 102, // = "\e[0;102m",
-  BG_BBLUE = 104,  // = "\e[0;104m",
-  BG_BWHITE = 107, // = "\e[0;107m",
+  BG_BRIGHTBLACK = 100,
+  BG_BRIGHTRED = 101,
+  BG_BRIGHTGREEN = 102,
+  BG_BRIGHTYELLOW = 103,
+  BG_BRIGHTBLUE = 104,
+  BG_BRIGHTMAGENTA = 105,
+  BG_BRIGHTCYAN = 106,
+  BG_BRIGHTWHITE = 107,
 
-  BG_RESET = 0,
+  COLOR_RESET = 0,
 } ANSUI_PIXEL_BG_COLOR;
 
 // typedef const char* ANSUI_PIXEL_COLOR;
@@ -126,6 +162,7 @@ typedef struct {
   uint8_t c;
   ANSUI_PIXEL_CH_COLOR char_color;
   ANSUI_PIXEL_BG_COLOR bg_color;
+  uint8_t redraw;
 } ANSUI_PIXEL;
 
 // === ATTRIBUTES
@@ -134,9 +171,9 @@ typedef struct {
 
 // NOTE: Which config attribute to load to
 typedef enum {
-  ANSUI_LOAD_GLOBAL_ATTR = 0b0001u,
-  ANSUI_LOAD_WINDOW_ATTR = 0b0010u,
-  ANSUI_LOAD_OBJECT_ATTR = 0b0100u,
+  ANSUI_LOAD_GLOBAL_ATTR = 0x0001u,
+  ANSUI_LOAD_WINDOW_ATTR = 0x0002u,
+  ANSUI_LOAD_OBJECT_ATTR = 0x0004u,
 } ANSUI_LOAD_ATTR; // god bless this font keeping them text all on the same size
 
 void *ansuiLoadDefaultConfig(ANSUI_LOAD_ATTR attr);
@@ -145,68 +182,92 @@ void *ansuiLoadDefaultConfig(ANSUI_LOAD_ATTR attr);
 
 // NOTE: First create a config, later on apply it on a window or object
 typedef struct ANSUI_CONFIG {
-  int16_t x, y;
   int16_t w, h;
   int8_t c;
   ANSUI_PIXEL_CH_COLOR char_color; // = ANSUI_PIXEL_RESET_COLOR;
   ANSUI_PIXEL_BG_COLOR bg_color;   // = ANSUI_PIXEL_COLOR_BG_BRED;
 } ANSUI_CONFIG;
 
-
-typedef union {
+typedef struct ANSUI_CONFIG_GLOBAL {
   struct {
-    uint32_t fps_max: 31;
-    uint32_t vsync: 1;
+    uint32_t fps_max : 31;
+    uint32_t vsync : 1;
   };
   ANSUI_PIXEL_BG_COLOR clear_color;
 } ANSUI_CONFIG_GLOBAL;
 
-inline void ansuiSetFPS(ANSUI_CONFIG_GLOBAL* cfg, uint32_t fps);
-inline void ansuiSetVSYNC(ANSUI_CONFIG_GLOBAL* cfg, int toggle);
+void ansuiSetFPS(ANSUI_CONFIG_GLOBAL *cfg, uint32_t fps);
+void ansuiSetVSYNC(ANSUI_CONFIG_GLOBAL *cfg, int toggle);
 
 // === OBJECT
+typedef struct ANSUI_CANVAS ANSUI_CANVAS;
+
 typedef struct ANSUI_OBJECT {
+  int x, y;
+  int prev_x, prev_y;
   ANSUI_CONFIG *cfg;
   ANSUI_PIXEL *pxa;
   ANSUI_PIXEL *prev_pxa;
+  char *buffer;
+  int fb;
+  ANSUI_CANVAS *curnt_canvas;
+  int index;
 } ANSUI_OBJECT;
 
-ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);
+/// Draw your object on a ANSUI_CANVAS, for later on renderization of it.
 
 // === WINDOW
 
-typedef struct ANSUI_WIN {
+typedef struct __attribute__((packed)) ANSUI_WINDOW {
   ANSUI_CONFIG *cfg;
   ANSUI_PIXEL *pxa;
   ANSUI_PIXEL *prev_pxa;
-} ANSUI_WIN;
+  char *buffer;
+  int fb;
+  ANSUI_CANVAS *curnt_canvas;
+} ANSUI_WINDOW;
 
 typedef enum {
-  ANSUI_WIN_FLAG_NONE = 0b0000u,
+  ANSUI_WINDOW_FLAG_NONE = 0b0000u,
 
-  ANSUI_WIN_FLAG_AUTO_RESIZE = 0b0001u,
-  ANSUI_WIN_FLAG_POS_CENTERED = 0b0010u,
-} ANSUI_WIN_FLAG;
+  ANSUI_WINDOW_FLAG_AUTO_RESIZE = 0b0001u,
+  ANSUI_WINDOW_FLAG_POS_CENTERED = 0b0010u,
+} ANSUI_WINDOW_FLAG;
 
-ANSUI_WIN *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WIN_FLAG flag);
+typedef struct __attribute__((packed)) ANSUI_CANVAS {
+  ANSUI_BACKEND_TYPE backend;
+  ANSUI_WINDOW **win_arr;
+  int win_amnt;
+  ANSUI_OBJECT **obj_arr;
+  int obj_amnt;
+} ANSUI_CANVAS;
 
-int ansuiWinDestroy(ANSUI_WIN *win);
+ANSUI_CANVAS *ansuiCreateCanvas();
+ANSUI_STATUS ansuiCanvasDestroy(ANSUI_CANVAS *canvas);
 
-int ansuiQuit();
+/// Draw your windows on a ANSUI_CANVAS, for later on renderization of it.
+/// New patch update: windows don't have x and y anymore.
+/// Windows should be in a fixed position.
+ANSUI_WINDOW *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WINDOW_FLAG flag);
+ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win, int x, int y);
+ANSUI_STATUS ansuiWinDestroy(ANSUI_WINDOW *win);
+
+ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);
+ANSUI_STATUS ansuiDrawObject(ANSUI_CANVAS *canvas, ANSUI_OBJECT *obj);
+ANSUI_STATUS ansuiObjDestroy(ANSUI_OBJECT *obj);
+
+ANSUI_STATUS
+ansuiQuit();
 
 // === X86
 
-// int8_t __check_flag_bit(int8_t flag, int8_t bitn);
-
 // === RENDER
 
-int8_t ansuiDrawLine(int8_t init_pos[2], int8_t end_pos[2]);
+// First draw everything needed, basically clearing the path for
+uint8_t ansuiDrawLine(int8_t init_pos[2], int8_t end_pos[2]);
 
-/// Render only the differences between prev_pxa and pxa previously configured
-/// on create function. Could the return be somehow optimized?
-int8_t ansuiRender(ANSUI_WIN *win);
+uint8_t ansuiRender(ANSUI_CANVAS *canvas);
 
-// HACK: CLEAR COLOR MUST BE BACKGROUND
 void ansuiClear(ANSUI_PIXEL_BG_COLOR c); // clear whole terminal
 
 #endif // ANSUI_H

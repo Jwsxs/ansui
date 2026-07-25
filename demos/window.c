@@ -1,30 +1,43 @@
-// Example of window creation
-// Nothing more than a simple window configuration, creation and rendering
+// Example of basic window creation
 
 #include "../include/ansui.h"
 
-#include <unistd.h>
-
 int main() {
-  // Initializing ANSUI with no flag being used
-  // It is important to initialize since ansuiRender() needs info gathered on
-  // it;
-  ansuiInit(ANSUI_FLAG_DEBUG);
+  ansuiInit(ANSUI_TERMINAL_BACKEND);
+  ansuiInitFlag(ANSUI_FLAG_TERMINAL_INPUT | ANSUI_FLAG_TERMINAL_DEBUG);
 
-  // For each window, we need a config struct
-  ANSUI_CONFIG *cfg = ansuiLoadDefaultConfig(ANSUI_LOAD_WINDOW_ATTR);
-  cfg->w = 100;
-  cfg->h = 25;
-  cfg->c = ' ';
-  cfg->bg_color = BG_BRED;
+  ANSUI_CANVAS *canvas = ansuiCreateCanvas();
 
-  // With config already created, we pass it out to ansuiCreateWindow();
-  ANSUI_WIN *win = ansuiCreateWindow(
-      cfg, (ANSUI_WIN_FLAG_AUTO_RESIZE | ANSUI_WIN_FLAG_POS_CENTERED));
+  ANSUI_CONFIG *win_cfg = ansuiLoadDefaultConfig(ANSUI_LOAD_WINDOW_ATTR);
+  win_cfg->bg_color = BG_RED;
+  ANSUI_WINDOW *win = ansuiCreateWindow(win_cfg, ANSUI_WINDOW_FLAG_AUTO_RESIZE);
 
-  ansuiClear(BG_RESET);
-  ansuiRender(win);
+  ANSUI_CONFIG *obj_cfg = ansuiLoadDefaultConfig(ANSUI_LOAD_OBJECT_ATTR);
+  obj_cfg->bg_color = BG_BLUE;
+  ANSUI_OBJECT *obj = ansuiCreateObject(obj_cfg);
 
-  // Quitting ANSUI reassures all memory allocated throughout are free'd
+  int running = 1;
+  while (running) {
+    char ch = ansuiGetKey();
+    if (ch == ANSUI_KEY_Q)
+      running = 0;
+
+    ansuiDrawWindow(canvas, win, 0, 0);
+
+    if (ch == ANSUI_KEY_A)
+      obj->x--;
+    if (ch == ANSUI_KEY_D)
+      obj->x++;
+
+    ansuiDrawObject(canvas, obj);
+
+    ansuiRender(canvas);
+  }
+
+  ansuiWinDestroy(win);
+  ansuiObjDestroy(obj);
+
+  ansuiCanvasDestroy(canvas);
+
   ansuiQuit();
 }

@@ -21,14 +21,16 @@
 
 .text
 .globl _icmpPixels
+.globl _icmpPositions
 
 # edi => 1st that's the 4-byte pxa
 # esi => 2nd that's the 4-byte prev_pxa
 _icmpPixels:
+    and $0xFFFFFFFF, %esi
+    and $0xFFFFFFFF, %edi
     xor %rax, %rax
-    xor $0x0FFF, %esi
-    xor $0x0FFF, %edi
-.l1:
+
+_icmpPositions:
     cmp %esi, %edi
     jne .ret_diff
     mov $1, %rax
@@ -38,3 +40,6 @@ _icmpPixels:
     mov $0, %rax
     ret
 
+# ensures that this stack is not executable,
+# helps prevent vulnerability and warnings..
+.section .note.GNU-stack,"",@progbits
