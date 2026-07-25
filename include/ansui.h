@@ -219,6 +219,7 @@ typedef struct ANSUI_OBJECT {
 // === WINDOW
 
 typedef struct __attribute__((packed)) ANSUI_WINDOW {
+  int x, y;
   ANSUI_CONFIG *cfg;
   ANSUI_PIXEL *pxa;
   ANSUI_PIXEL *prev_pxa;
@@ -242,6 +243,8 @@ typedef struct __attribute__((packed)) ANSUI_CANVAS {
   int obj_amnt;
 } ANSUI_CANVAS;
 
+ANSUI_STATUS ansuiBeginFrame(ANSUI_WINDOW* win);
+
 ANSUI_CANVAS *ansuiCreateCanvas();
 ANSUI_STATUS ansuiCanvasDestroy(ANSUI_CANVAS *canvas);
 
@@ -249,7 +252,7 @@ ANSUI_STATUS ansuiCanvasDestroy(ANSUI_CANVAS *canvas);
 /// New patch update: windows don't have x and y anymore.
 /// Windows should be in a fixed position.
 ANSUI_WINDOW *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WINDOW_FLAG flag);
-ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win, int x, int y);
+ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win);
 ANSUI_STATUS ansuiWinDestroy(ANSUI_WINDOW *win);
 
 ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);

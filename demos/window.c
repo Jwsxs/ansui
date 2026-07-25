@@ -1,5 +1,3 @@
-// Example of basic window creation
-
 #include "../include/ansui.h"
 
 int main() {
@@ -9,35 +7,28 @@ int main() {
   ANSUI_CANVAS *canvas = ansuiCreateCanvas();
 
   ANSUI_CONFIG *win_cfg = ansuiLoadDefaultConfig(ANSUI_LOAD_WINDOW_ATTR);
-  win_cfg->bg_color = BG_RED;
-  ANSUI_WINDOW *win = ansuiCreateWindow(win_cfg, ANSUI_WINDOW_FLAG_AUTO_RESIZE);
+  ANSUI_WINDOW *win = ansuiCreateWindow(win_cfg, ANSUI_WINDOW_FLAG_NONE);
 
   ANSUI_CONFIG *obj_cfg = ansuiLoadDefaultConfig(ANSUI_LOAD_OBJECT_ATTR);
-  obj_cfg->bg_color = BG_BLUE;
   ANSUI_OBJECT *obj = ansuiCreateObject(obj_cfg);
 
   int running = 1;
   while (running) {
-    char ch = ansuiGetKey();
-    if (ch == ANSUI_KEY_Q)
-      running = 0;
+    ANSUI_KEY k = ansuiGetKey();
+    if (k == ANSUI_KEY_Q) running = 0;
+    if (k == ANSUI_KEY_A && obj->x > 0) obj->x--;
+    if (k == ANSUI_KEY_D) obj->x++;
+    if (k == ANSUI_KEY_W && obj->y > 0) obj->y--;
+    if (k == ANSUI_KEY_S) obj->y++;
 
-    ansuiDrawWindow(canvas, win, 0, 0);
-
-    if (ch == ANSUI_KEY_A)
-      obj->x--;
-    if (ch == ANSUI_KEY_D)
-      obj->x++;
-
+    ansuiBeginFrame(win);
     ansuiDrawObject(canvas, obj);
-
+    ansuiDrawWindow(canvas, win);
     ansuiRender(canvas);
   }
 
-  ansuiWinDestroy(win);
   ansuiObjDestroy(obj);
-
+  ansuiWinDestroy(win);
   ansuiCanvasDestroy(canvas);
-
   ansuiQuit();
 }
