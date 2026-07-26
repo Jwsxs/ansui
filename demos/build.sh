@@ -1,8 +1,5 @@
 #!/bin/bash
 
-SRC=ansui.c
-ASM_SRC=ansuix86.s
-
 if [ "$#" -eq 0 ]; then
 	echo -e "Provide one demo from:"
 	ls .
@@ -14,14 +11,20 @@ if [ ! -f "$1" ]; then
 	exit 1
 fi
 
-OBJ=${1//.c/}
+ANSUI_PATH="$(pwd)/../lib/"
+SRCS=()
+
+while IFS= read -r -d '' file; do
+	SRCS+=("$file")
+done < <(find "$ANSUI_PATH" -type f \( -name "*.c" -o -name "*.s" -o -name "*.S" \) -print0)
+OBJ=${1%.c}
 
 if [ -f "$OBJ" ]; then
 	echo -e "Cleaning $OBJ"
 	rm "$OBJ"
 fi
 
-gcc -g -O0 "$1" "../src/$SRC" "../src/$ASM_SRC" -lm -o "$OBJ" || exit 1
+gcc -g -O0 "$1" "${SRCS[@]}" -I"$ANSUI_PATH" -lm -o "$OBJ" || exit 1
 
 if [ -f "$OBJ" ]; then
 	echo -e "Running \033[1m$1\033[0m"

@@ -1,5 +1,5 @@
 // Example of receiving inputs from terminal
-#include "../include/ansui.h"
+#include "ansui.h"
 
 #include <stdio.h>
 #include <unistd.h>

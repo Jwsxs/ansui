@@ -2,7 +2,7 @@
 // For example, we can exchange memory for access of terminal width, terminal height
 // Later on could be passed against ansuiCreateWindow() that's size / pos is bigger / outside of the user's view
 
-#include "../include/ansui.h"
+#include "ansui.h"
 
 #include <stdio.h>
 

@@ -21,7 +21,6 @@
 
 .text
 .globl _icmpPixels
-.globl _icmpPositions
 
 # edi => 1st that's the 4-byte pxa
 # esi => 2nd that's the 4-byte prev_pxa
@@ -29,8 +28,6 @@ _icmpPixels:
     and $0xFFFFFFFF, %esi
     and $0xFFFFFFFF, %edi
     xor %rax, %rax
-
-_icmpPositions:
     cmp %esi, %edi
     jne .ret_diff
     mov $1, %rax

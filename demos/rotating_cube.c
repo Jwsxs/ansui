@@ -1,8 +1,12 @@
-#include "../include/ansui.h"
+#include "ansui.h"
 #include <math.h>
+#include <stdlib.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 
-typedef struct { float x, y, z; } Vec3;
+typedef struct {
+  float x, y, z;
+} Vec3;
 
 static Vec3 rotateX(Vec3 p, float a) {
   float s = sinf(a), c = cosf(a);
@@ -14,13 +18,28 @@ static Vec3 rotateY(Vec3 p, float a) {
 }
 
 static Vec3 cube[8] = {
-    {-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1},
-    {-1,-1,1},{1,-1,1},{1,1,1},{-1,1,1},
+    {-1, -1, -1},
+    {1, -1, -1},
+    {1, 1, -1},
+    {-1, 1, -1},
+    {-1, -1, 1},
+    {1, -1, 1},
+    {1, 1, 1},
+    {-1, 1, 1},
 };
 static int edges[12][2] = {
-    {0,1},{1,2},{2,3},{3,0},
-    {4,5},{5,6},{6,7},{7,4},
-    {0,4},{1,5},{2,6},{3,7},
+    {0, 1},
+    {1, 2},
+    {2, 3},
+    {3, 0},
+    {4, 5},
+    {5, 6},
+    {6, 7},
+    {7, 4},
+    {0, 4},
+    {1, 5},
+    {2, 6},
+    {3, 7},
 };
 
 static void draw_line(ANSUI_WINDOW *win, int x0, int y0, int x1, int y1, char c) {
@@ -35,10 +54,17 @@ static void draw_line(ANSUI_WINDOW *win, int x0, int y0, int x1, int y1, char c)
       win->pxa[y0 * w + x0].char_color = CH_BRIGHTWHITE;
       win->pxa[y0 * w + x0].bg_color = BG_BLACK;
     }
-    if (x0 == x1 && y0 == y1) break;
+    if (x0 == x1 && y0 == y1)
+      break;
     int e2 = 2 * err;
-    if (e2 >= dy) { err += dy; x0 += sx; }
-    if (e2 <= dx) { err += dx; y0 += sy; }
+    if (e2 >= dy) {
+      err += dy;
+      x0 += sx;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y0 += sy;
+    }
   }
 }
 
@@ -70,14 +96,18 @@ int main() {
   int cx = cfg->w / 2, cy = cfg->h / 2;
   float scale = (cfg->h < cfg->w ? cfg->h : cfg->w) * 0.35f;
 
+  ansuiClear(COLOR_RESET);
   int running = 1;
   while (running) {
     ansuiClear(COLOR_RESET);
 
     int ch = ansuiGetKey();
 
-    if (ch == ANSUI_KEY_Q) running = 0;
-    
+    if (ch == ANSUI_KEY_Q) {
+      break;
+      running = 0;
+    }
+
     clear_pxa(win);
 
     Vec3 proj[8];
@@ -103,8 +133,8 @@ int main() {
     usleep(16666);
   }
 
-  ansuiWinDestroy(win);
-  ansuiCanvasDestroy(canvas);
+  ansuiDestroyWindow(win);
+  ansuiDestroyCanvas(canvas);
   ansuiQuit();
   return ANSUI_STATUS_SUCCESS;
 }
