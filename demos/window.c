@@ -1,8 +1,8 @@
 #include "ansui.h"
 
 int main() {
-  ansuiInit(ANSUI_TERMINAL_BACKEND);
-  ansuiInitFlag(ANSUI_FLAG_TERMINAL_INPUT | ANSUI_FLAG_TERMINAL_DEBUG);
+  ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
+  ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT | ANSUI_INIT_FLAG_TERMINAL_DEBUG);
 
   ANSUI_CANVAS *canvas = ansuiCreateCanvas();
 

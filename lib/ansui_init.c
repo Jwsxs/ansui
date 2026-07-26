@@ -56,7 +56,7 @@ struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend) {
   _ibackend_type = backend;
   // Will treat the terminal itself as the window ( one only ) => original TUI
   // idea
-  if (_ibackend_type & ANSUI_TERMINAL_BACKEND) {
+  if (_ibackend_type & ANSUI_INIT_TERMINAL_BACKEND) {
     // NOTE: Initialization consists on retrieving terminal info, like
     // TIOCGWINSZ
     //   Getting to know $HOME, current $PATH, probably some user info and other
@@ -69,7 +69,7 @@ struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend) {
   }
 
   // Each window have it's own canvas ( multiple possible )
-  if (_ibackend_type & ANSUI_SDL_BACKEND) {
+  if (_ibackend_type & ANSUI_INIT_SDL_BACKEND) {
   }
 
   clock_gettime(CLOCK_MONOTONIC, &_ilastTick);
@@ -79,13 +79,13 @@ struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend) {
 
 ANSUI_STATUS ansuiInitFlag(ANSUI_FLAG flag) {
   // for terminal input
-  if (_ibackend_type & ANSUI_TERMINAL_BACKEND) {
-    if (flag & ANSUI_FLAG_TERMINAL_INPUT) {
+  if (_ibackend_type & ANSUI_INIT_TERMINAL_BACKEND) {
+    if (flag & ANSUI_INIT_FLAG_TERMINAL_INPUT) {
       // For availability
       _isetTerminalConfigInputMode();
     }
 
-    if (flag & ANSUI_FLAG_TERMINAL_DEBUG) {
+    if (flag & ANSUI_INIT_FLAG_TERMINAL_DEBUG) {
       _idebugMode = 1;
     }
   }

@@ -193,8 +193,8 @@ ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg) {
   ANSUI_OBJECT *obj = malloc(sizeof(ANSUI_OBJECT));
   obj->cfg = cfg;
 
-  obj->pxa = calloc(sizeof(ANSUI_PIXEL) * obj->cfg->w * obj->cfg->h, sizeof(ANSUI_PIXEL));
-  obj->prev_pxa = calloc(sizeof(ANSUI_PIXEL) * obj->cfg->w * obj->cfg->h, sizeof(ANSUI_PIXEL));
+  obj->pxa = calloc(obj->cfg->w * obj->cfg->h, sizeof(ANSUI_PIXEL));
+  obj->prev_pxa = calloc(obj->cfg->w * obj->cfg->h, sizeof(ANSUI_PIXEL));
 
   // QT: Should object have any flags?
   //     If so, which flags should be?
@@ -254,8 +254,8 @@ ANSUI_WINDOW *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WINDOW_FLAG flag) {
 
   win->cfg = cfg;
 
-  win->pxa = calloc(sizeof(ANSUI_PIXEL) * win->cfg->w * win->cfg->h, sizeof(ANSUI_PIXEL));
-  win->prev_pxa = calloc(sizeof(ANSUI_PIXEL) * win->cfg->w * win->cfg->h, sizeof(ANSUI_PIXEL));
+  win->pxa = calloc(win->cfg->w * win->cfg->h, sizeof(ANSUI_PIXEL));
+  win->prev_pxa = calloc(win->cfg->w * win->cfg->h, sizeof(ANSUI_PIXEL));
 
   _iansuiFillPixelArray(win->cfg, win->pxa);
   // free(cfg);
@@ -278,7 +278,7 @@ ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win) {
     return ANSUI_STATUS_ERROR_MISSING_CANVAS;
   }
 
-  if (canvas->backend & ANSUI_TERMINAL_BACKEND) {
+  if (canvas->backend & ANSUI_INIT_TERMINAL_BACKEND) {
     // NOTE: Basically all we need is a formated buffer and therefore a pointer to it
     int char_bufsz = win->cfg->w * win->cfg->h; // NOTE: Must be +1 when sent to snprintf();
     int ansi_bufsz = char_bufsz * 26;           // 9 => NOTE: Max ANSII String Size =>
@@ -317,7 +317,7 @@ ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win) {
       canvas->win_amnt++;
       win->curnt_canvas = canvas;
     }
-    canvas->win_arr[canvas->win_amnt - 1]->buffer = malloc(bufsz);
+    canvas->win_arr[canvas->win_amnt - 1]->buffer = win_buffer;
     memcpy(canvas->win_arr[canvas->win_amnt - 1]->buffer, win_buffer, fb);
     canvas->win_arr[canvas->win_amnt - 1]->fb = fb;
 
@@ -350,12 +350,12 @@ ANSUI_STATUS ansuiBeginFrame(ANSUI_WINDOW *win) {
 
 // TODO: take render loop to ASM
 uint8_t ansuiRender(ANSUI_CANVAS *canvas) {
-  if (canvas->backend & ANSUI_TERMINAL_BACKEND) {
+  if (canvas->backend & ANSUI_INIT_TERMINAL_BACKEND) {
     // NOTE: Only 1 allowed
     write(fd, canvas->win_arr[0]->buffer, canvas->win_arr[0]->fb);
   }
 
-  if (canvas->backend & ANSUI_SDL_BACKEND) {
+  if (canvas->backend & ANSUI_INIT_SDL_BACKEND) {
     // NOTE: Can be more than 1, in need of any not x11 running
   }
 

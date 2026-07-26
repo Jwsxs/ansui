@@ -26,15 +26,25 @@ fi
 
 gcc -g -O0 "$1" "${SRCS[@]}" -I"$ANSUI_PATH" -lm -o "$OBJ" || exit 1
 
+# in any order: ./build.sh rotating_cube.c --solid -s
+
+SAVE=0
+RUN_ARGS=()
+for arg in "${@:2}"; do
+	if [ "$arg" = "-s" ] || [ "$arg" = "--save" ]; then
+		SAVE=1
+	else
+		RUN_ARGS+=("$arg")
+	fi
+done
+
 if [ -f "$OBJ" ]; then
-	echo -e "Running \033[1m$1\033[0m"
-	./"$OBJ"
+	echo -e "Running \033[1m$1\033[0m ${RUN_ARGS[*]}"
+	./"$OBJ" "${RUN_ARGS[@]}"
 fi
 
-if [ "$#" -ne 2 ]; then
-	rm ./"$OBJ"
+if [ "$SAVE" -eq 1 ]; then
+	echo -e "Saving \e[1m$OBJ\e[0m"
 else
-	if [ "$2" = "-s" ] || [ "$2" = "--save" ]; then
-		echo -e "Saving \e[1m$OBJ\e[0m"
-	fi
+	rm ./"$OBJ"
 fi
