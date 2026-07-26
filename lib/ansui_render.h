@@ -54,7 +54,7 @@ typedef enum {
 
 void *ansuiLoadDefaultConfig(ANSUI_LOAD_ATTR attr);
 
-typedef struct {
+typedef struct __attribute__((packed)) {
   uint8_t c;
   ANSUI_PIXEL_CH_COLOR char_color;
   ANSUI_PIXEL_BG_COLOR bg_color;
@@ -96,13 +96,11 @@ ANSUI_STATUS ansuiDestroyCanvas(ANSUI_CANVAS *canvas);
 typedef struct __attribute__((packed)) ANSUI_OBJECT {
   int x, y;
   int prev_x, prev_y;
+  ANSUI_PIXEL *pxa, *prev_pxa;
   ANSUI_CONFIG *cfg;
-  ANSUI_PIXEL *pxa;
-  ANSUI_PIXEL *prev_pxa;
   char *buffer;
   int fb;
-  ANSUI_CANVAS *curnt_canvas;
-  int index;
+  int id;
 } ANSUI_OBJECT;
 
 ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);
@@ -110,13 +108,8 @@ ANSUI_STATUS ansuiDrawObject(ANSUI_CANVAS *canvas, ANSUI_OBJECT *obj);
 ANSUI_STATUS ansuiDestroyObject(ANSUI_OBJECT *obj);
 
 typedef struct __attribute__((packed)) ANSUI_WINDOW {
-  int x, y;
+  ANSUI_PIXEL *pxa, *prev_pxa;
   ANSUI_CONFIG *cfg;
-  ANSUI_PIXEL *pxa;
-  ANSUI_PIXEL *prev_pxa;
-  char *buffer;
-  int fb;
-  ANSUI_CANVAS *curnt_canvas;
 } ANSUI_WINDOW;
 
 typedef enum : uint8_t {
@@ -131,7 +124,7 @@ ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win);
 ANSUI_STATUS ansuiDestroyWindow(ANSUI_WINDOW *win);
 
 ANSUI_STATUS ansuiBeginFrame(ANSUI_WINDOW *win);
-uint8_t ansuiRender(ANSUI_CANVAS *canvas);
+ANSUI_STATUS ansuiRender(ANSUI_CANVAS *canvas);
 void ansuiClear(ANSUI_PIXEL_BG_COLOR c);
 
 #endif /* ANSUI_RENDER_H */

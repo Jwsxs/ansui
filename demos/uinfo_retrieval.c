@@ -13,7 +13,7 @@ static struct winsize *ws;
 int main() {
   // ansuiInit() returns the address of our info
   // Then we'd just retrieve this pointer
-  void *uinfo = ansuiInit(ANSUI_TERMINAL_BACKEND);
+  void *uinfo = ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
 
   // Pass it onto our static ws set globally;
   ws = uinfo;

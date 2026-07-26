@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
 
     angle_x += 0.04f;
     angle_y += 0.07f;
-    usleep(16666);
+    // usleep(16666);
   }
 
   if (depth)
