@@ -90,7 +90,7 @@ typedef struct __attribute__((packed)) ANSUI_CANVAS {
 	int obj_amnt;
 } ANSUI_CANVAS;
 
-ANSUI_CANVAS *ansuiCreateCanvas();
+extern ANSUI_CANVAS *ansuiCreateCanvas();
 ANSUI_STATUS ansuiDestroyCanvas(ANSUI_CANVAS *canvas);
 
 typedef struct __attribute__((packed)) ANSUI_OBJECT {
@@ -103,8 +103,8 @@ typedef struct __attribute__((packed)) ANSUI_OBJECT {
 	int id;
 } ANSUI_OBJECT;
 
-ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);
-ANSUI_STATUS ansuiDrawObject(ANSUI_CANVAS *canvas, ANSUI_OBJECT *obj);
+extern ANSUI_OBJECT *ansuiCreateObject(ANSUI_CONFIG *cfg);
+extern ANSUI_STATUS ansuiDrawObject(ANSUI_CANVAS *canvas, ANSUI_OBJECT *obj);
 ANSUI_STATUS ansuiDestroyObject(ANSUI_OBJECT *obj);
 
 typedef struct __attribute__((packed)) ANSUI_WINDOW {
@@ -119,12 +119,14 @@ typedef enum : uint8_t {
 	ANSUI_WINDOW_FLAG_POS_CENTERED = 0b0010u,
 } ANSUI_WINDOW_FLAG;
 
-ANSUI_WINDOW *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WINDOW_FLAG flag);
-ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win);
+extern ANSUI_WINDOW *ansuiCreateWindow(ANSUI_CONFIG *cfg, ANSUI_WINDOW_FLAG flag);
+extern ANSUI_STATUS ansuiDrawWindow(ANSUI_CANVAS *canvas, ANSUI_WINDOW *win);
 ANSUI_STATUS ansuiDestroyWindow(ANSUI_WINDOW *win);
 
-ANSUI_STATUS ansuiBeginFrame(ANSUI_WINDOW *win);
-ANSUI_STATUS ansuiRender(ANSUI_CANVAS *canvas);
+// this can be opt out => I don't plan on having to use it
+// ANSUI_STATUS ansuiBeginFrame(ANSUI_WINDOW *win);
+
+extern ANSUI_STATUS ansuiRender(ANSUI_CANVAS *canvas);
 void ansuiClear(ANSUI_PIXEL_BG_COLOR c);
 
 #endif /* ANSUI_RENDER_H */
