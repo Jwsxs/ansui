@@ -1,57 +1,36 @@
 .section .bss
 
 # nbytes to be allocated is at %rdi
-.lcomm _namnt, 8
+.lcomm namnt, 8
 # heap has:
 #	2^8 - 3 bits for the size
 #	2 free bits
 #	1 used flag bit
-.lcomm _heap_init, 8
-.lcomm _curnt_brk, 8
-
-# amount of malloc that was done
-.lcomm _nmalloc, 8
+.lcomm heap_start, 8
 
 .section .text
+
+.globl _imalloc
 
 # each chunk has:
 #	if freed: size with a "free" flag and a pointer to the next
 #	if allocated: size with "used" flag, the space
-_malloc:
-	movq %rdi, _namnt
+_imalloc:
+	movq %rdi, namnt
+	# test if it's the first malloc that's called, heap points towards 0
+	cmpq $0, heap_start
+	jz .first
 
-	xorq %rcx, %rcx
-
-	# test if it's the first malloc that's called
-	cmpq $0, _heap_init
-	jz _prep_first_alloc
-
-	movq _heap_init, %rax
-
-# find first free loop
-.fff_loop:
-	movq -8(%rax), %rdi
-	# test every but 3 least significant bits
-	# compute %rax address with counter * 8 = index of our list
-	# store at %rdi and use it's address to syscall
-	testq $0x7, %rdi
-	jnz _prep_first_alloc
-
-	incq %rcx
-	cmpq %rcx, _nmalloc
-	jl .fff_loop
-
-_prep_first_alloc:
+.first:
 	# and first retrieving the curnt brk address
 	xorq %rdi, %rdi
-	call _brk_syscall
+	call _brk
 	# store the init address of our heap
-	movq %rax, _heap_init
+	movq %rax, heap_start
 
-_prep_alloc:
-	movq %rax, _curnt_brk
-	movq _namnt, %rdi
-	call _set_brk
+	# clear out a whole page for us to have space
+	movq $4096, %rdi
+	call _brk
 
 _mem_alloc:
 	# does whatever needed now #
@@ -63,17 +42,12 @@ _mem_alloc:
 # ^________^_^pointer is here
 #  ^8bytes  ^bit
 
+	jmp .
 	ret
 
-_set_brk:
-	# %rax has the curnt old address
-	addq _namnt, %rax
-	movq %rax, %rdi
-
-	incq _nmalloc
-
-_brk_syscall:
-	# brk syscall_id
+# brk syscall
+_brk:
+	# sys_brk
 	movq $0x0c, %rax
 	syscall
 	ret
