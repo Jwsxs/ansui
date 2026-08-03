@@ -48,6 +48,7 @@ heap_alloc:
 
 	# new brk == last_block + 8 + namnt
 	movq %rbx, %rdi
+	# already reserving space up there probably
 	addq $8, %rdi # reserve space for saving namnt
 	addq namnt(%rip), %rdi
 
@@ -55,14 +56,15 @@ heap_alloc:
 
 	movq %rax, curnt_block(%rip)
 
-	# %rax stores the curnt_block's address
-	# moving the amount into it so 8 below is the space start
+	# %rax stores the curnt_block's address -> the start of it
+	# moving the amount there
 	movq namnt(%rip), %rax
+	# but, as bytes, the three 0x..000 least significant bits are garbagae
+	# we can just turn them all off, except for the last one, since we're using it
+	andq $~0x6, %rax
 	movq %rax, (%rbx)
 
-	movq %rbx, %rax
-	addq $8, %rax
-	
+	leaq 8(%rbx), %rax
 	ret
 
 brk_syscall:
@@ -70,3 +72,8 @@ brk_syscall:
 	movb $0x0c, %al
 	syscall
 	ret
+
+
+
+
+
