@@ -6,8 +6,8 @@
 
 # _icmpPixels(ANSUI_PIXEL px1, ANSUI_PIXEL px2);
 _icmpPixels:
-	and $0xFFFFFFFF, %esi
 	and $0xFFFFFFFF, %edi
+	and $0xFFFFFFFF, %esi
 	xorq %rax, %rax
 	cmpl %esi, %edi
 	jne .ret_diff
@@ -21,3 +21,5 @@ _icmpPixels:
 # ensures that this stack is not executable,
 # helps prevent vulnerability and warnings..
 .section .note.GNU-stack,"",@progbits
+# not even sure if it's really needed, but
+# saw on stackoverflow that it's good to add

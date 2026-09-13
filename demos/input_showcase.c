@@ -7,7 +7,7 @@
 int main() {
   // Initialize with input receival flag
   ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
-  ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT);
+  // ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT);
 
   // Quick hack for infinite loop
   int running = 1;

@@ -1,8 +1,9 @@
 .section .bss
-
 	# nbytes to be allocated is at %rdi
 	# %rdi does NOT act as offset: it should be the target address
+	# but, when set to 0 (non reachable), then it returns the current one
 .lcomm namnt, 8
+
 # heap has:
 #	2^8 - 3 bits for the size
 #	2 free bits
@@ -10,8 +11,6 @@
 
 .globl heap_start
 .lcomm heap_start, 8 # initial brk address
-# heap_start:
-#	.space 8
 
 .lcomm curnt_block, 8 # current_block_alloc
 .lcomm last_block, 8 # last allocated block
@@ -21,8 +20,8 @@
 .globl _imalloc
 
 # each chunk has:
-#	if freed: size with a "free" flag and a pointer to the next
-#	if allocated: size with "used" flag, the space
+# freed: size with a "free" flag and a pointer to the next
+# allocated: size with "used" flag, the space
 
 _imalloc:
 	movq %rdi, namnt(%rip)
@@ -62,6 +61,7 @@ heap_alloc:
 	# but, as bytes, the three 0x..000 least significant bits are garbagae
 	# we can just turn them all off, except for the last one, since we're using it
 	andq $~0x6, %rax
+	# orb $0x1, %al
 	movq %rax, (%rbx)
 
 	leaq 8(%rbx), %rax
@@ -72,8 +72,3 @@ brk_syscall:
 	movb $0x0c, %al
 	syscall
 	ret
-
-
-
-
-

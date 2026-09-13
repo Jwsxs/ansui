@@ -9,4 +9,6 @@ struct winsize ws;
 int fd;
 int8_t _idebugMode;
 struct timespec _ilastTick, _icurntTick;
-ANSUI_BACKEND_TYPE _ibackend_type;
+// ANSUI_BACKEND_TYPE _ibackend_type; // QT: this really needed?
+
+
