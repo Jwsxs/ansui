@@ -8,11 +8,8 @@
 #include <time.h>
 #include <unistd.h>
 
-extern struct winsize ws; //
 extern int fd; // global file descriptor used for stuff later on
-extern int8_t _idebugMode;
 extern struct timespec _ilastTick, _icurntTick;
-// extern ANSUI_BACKEND_TYPE _ibackend_type;
 
 static struct termios _ioldt;
 static int _ioldf;
@@ -52,36 +49,16 @@ static void _isetTerminalConfigInputMode() {
 
 /// If backend == ANSUI_TERMINAL_BACKEND, then returning is possible
 /// Else, will return nothing.]
-struct winsize *ansuiInit(ANSUI_FLAG flag) {
+ANSUI_STATUS ansuiInit(ANSUI_FLAG flag) {
 	// _idebugMode = 0;
-	// _ibackend_type = backend; // was storing this to be used later
-				     // might prob just pull from window' itself => QT: why didn't i do it before?
 	
 	// get current time to be later on passed to fps
 	// last tikc here is extern and can be acessed,
 	// can prob be manipulated to fps_max or some related stuff i believe
 	clock_gettime(CLOCK_MONOTONIC, &_ilastTick);
 
-	return &ws;
-}
-
-/*
-ANSUI_STATUS ansuiInitFlag(ANSUI_FLAG flag) {
-	// for terminal input
-	if (_ibackend_type & ANSUI_INIT_TERMINAL_BACKEND) {
-		if (flag & ANSUI_INIT_FLAG_TERMINAL_INPUT) {
-			// For availability
-			_isetTerminalConfigInputMode();
-		}
-
-		if (flag & ANSUI_INIT_FLAG_TERMINAL_DEBUG) {
-			_idebugMode = 1;
-		}
-	}
-
 	return ANSUI_STATUS_SUCCESS;
 }
-*/
 
 ANSUI_STATUS ansuiQuit() {
 	printf("\e[%dm", COLOR_RESET);

@@ -88,8 +88,6 @@ typedef struct ANSUI_OBJECT ANSUI_OBJECT;
 
 // canvas == framebuffer
 typedef struct __attribute__((packed)) ANSUI_CANVAS {
-	// ANSUI_BACKEND_TYPE backend; // no need to dev specify the backend
-				       // the handling should be done by ansui itself
 	ANSUI_WINDOW **win_arr;
 	int win_amnt;
 	ANSUI_OBJECT **obj_arr;
@@ -118,14 +116,7 @@ ANSUI_STATUS ansuiDestroyObject(ANSUI_OBJECT *obj);
 // this way you can have one canvas drawn on different windows
 // aka. one SDL and one terminal, showing the same thing
 
-typedef enum : uint8_t {
-	ANSUI_WINDOW_TERMINAL_BACKEND = 0x01u, // 0b0001
-	ANSUI_WINDOW_SDL_BACKEND = 0x02u, // 0b0010
-} ANSUI_WINDOW_BACKEND; //
-
 typedef struct __attribute__((packed)) ANSUI_WINDOW {
-	ANSUI_WINDOW_BACKEND backend; // i really believe backend should be handled by the window
-				      // might be wrong? yeah, for sure. but i'll let it be.
 	ANSUI_PIXEL *pxa, *prev_pxa;
 	ANSUI_CONFIG *cfg;
 } ANSUI_WINDOW;

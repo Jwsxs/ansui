@@ -21,7 +21,6 @@ extern struct winsize ws;
 extern int fd;
 extern int8_t _idebugMode;
 extern struct timespec _ilastTick, _icurntTick;
-// extern ANSUI_WINDOW_BACKEND _ibackend_type;
 
 // NOTE: this is only for debugging purposes,
 static float _icalcGetFPS() {
@@ -121,24 +120,8 @@ ANSUI_STATUS ansuiDestroyWindow(ANSUI_WINDOW *win) {
 /* NOTE: ON WINDOWS DRAWN THIS SOHULD BE CHECKED:
  *	 BEFORE IT WAS PUT ON INIT and was  wrong
 
-
-	// Will treat the terminal itself as the window ( one only ) => original TUI idea
-	if (backend & ANSUI_WINDOW_TERMINAL_BACKEND) {
-		// NOTE: Initialization consists on retrieving terminal info, like
-		// TIOCGWINSZ
-		//   Getting to know $HOME, current $PATH, probably some user info and other
-		// variables
-
-		// DONE: Enforcing ansuiInit() is called => later use on get key and quit
-		//  Save old settings -> we'll be changing terminal's modes
-		ws = _iansuiGetTermSize(); // This way we get info about ROWS, COLS
-		_igetTerminalConfig();
-	}
-
-	// Each window have it's own canvas ( multiple possible )
-	if (backend & ANSUI_WINDOW_SDL_BACKEND) {
-		// TODO: to be done
-	}
+ws = _iansuiGetTermSize(); // This way we get info about ROWS, COLS
+_igetTerminalConfig();
 
  *
 */

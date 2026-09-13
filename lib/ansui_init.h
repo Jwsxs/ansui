@@ -17,35 +17,12 @@ typedef enum {
 	ANSUI_STATUS_ERROR_NULL_WINARR,
 } ANSUI_STATUS;
 
-/*
-typedef enum {
-	ANSUI_WARNING_WRONG_BACKEND,
-	ANSUI_WARNING_NULL_OBJARR,
-} ANSUI_WARNING;
-*/
-
-/*
-typedef enum : uint16_t {
-	ANSUI_INIT_FLAG_TERMINAL_NONE = 0x0000u,
-	ANSUI_INIT_FLAG_TERMINAL_DEBUG = 0x0001u, // 0b0001
-	ANSUI_INIT_FLAG_TERMINAL_INPUT = 0x0002u, // 0b0010
-	ANSUI_INIT_FLAG_TERMINAL_VIDEO = 0x0004u, // TODO: texture mapping support // 0b0100
-
-	ANSUI_INIT_FLAG_SDL_NONE = 0x0000u,
-	ANSUI_INIT_FLAG_SDL_DEBUG = 0x0100u,
-	ANSUI_INIT_FLAG_SDL_INPUT = 0x0200u,
-	ANSUI_INIT_FLAG_SDL_VIDEO = 0x0400u, // TODO: texture mapping support
-} ANSUI_FLAG;
-*/
-
 typedef enum : uint8_t {
 	ANSUI_INIT_FLAG_NONE = 0x0000u, // no flag, will run normally
 	ANSUI_INIT_FLAG_DEBUG = 0x0001u, // this'll mainly show fps count for now
 } ANSUI_FLAG;
 
-struct winsize *ansuiInit(ANSUI_FLAG flag);
-// ANSUI_STATUS ansuiInitFlag(ANSUI_FLAG flag);
-
+ANSUI_STATUS ansuiInit(ANSUI_FLAG flag);
 ANSUI_STATUS ansuiQuit();
 
 #endif // ANSUI_INIT_H
