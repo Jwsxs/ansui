@@ -1,10 +1,28 @@
+// while on initialization
+// there must be something to check onto which OS' the user's running
+
+// i believe it should be checkedd in ansuiInit itself,
+
+// to check which macros is defined on,
+// gcc -dM -E - </dev/null
+
+// in any way:
+
+#include <stdint.h>
+
+#if defined(__linux__)
+	#define __USER_OS "linux"
+#elif defined(_WIN64) // 64bit window
+	#define __USER_OS "windows"
+#elif defined (__CYGWIN__) && !defined(_WIN32)
+	#define __USER_OS "windows"
+#endif
+
 #ifndef ANSUI_INIT_H
 #define ANSUI_INIT_H
 
 #define ANSUI_TRUE 1
 #define ANSUI_FALSE 0
-
-#include <stdint.h>
 
 typedef enum {
 	ANSUI_STATUS_SUCCESS,

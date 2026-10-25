@@ -1,6 +1,6 @@
 #include "ansui_render.h"
 
-// These functions are to be mostly internal of ansui..
+// These functions are to be -mostly- internal of ansui..
 // Other ones are placed at the relative file and marked as extern
 
 #ifndef ANSUI_X86_H
