@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
-#include <unistd.h>
 
 typedef struct {
   float x, y, z;
@@ -162,6 +161,8 @@ int main(int argc, char **argv) {
   }
 
   struct winsize *ws = ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
+  if (!ws || ws->ws_col < 8 || ws->ws_row < 4)
+    return 1;
   ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT | ANSUI_INIT_FLAG_TERMINAL_DEBUG);
 
   ANSUI_CANVAS *canvas = ansuiCreateCanvas();
@@ -176,7 +177,10 @@ int main(int argc, char **argv) {
   win->y = 0;
 
   // Only the solid mode needs a depth buffer, so only allocate it when asked for.
-  float *depth = solid ? malloc(sizeof(float) * cfg->w * cfg->h) : NULL;
+  float *depth =
+      solid ? malloc(sizeof(float) * (size_t)cfg->w * (size_t)cfg->h) : NULL;
+  if (solid && !depth)
+    return 1;
 
   float angle_x = 0, angle_y = 0;
   int cx = cfg->w / 2, cy = cfg->h / 2;
@@ -191,7 +195,8 @@ int main(int argc, char **argv) {
 
   int running = 1;
   while (running) {
-    if (ansuiGetKey() == ANSUI_KEY_Q)
+    ANSUI_KEY k = ansuiGetKey();
+    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
       break;
 
     clear_pxa(win, solid ? COLOR_RESET : BG_BLACK);
@@ -229,7 +234,7 @@ int main(int argc, char **argv) {
 
     angle_x += 0.04f;
     angle_y += 0.07f;
-    // usleep(16666);
+    /* frame pacing is handled by ansuiRender() */
   }
 
   if (depth)

@@ -1,4 +1,5 @@
 #!/bin/bash
-
-echo -e "\033[0m===============\nRUN \e[0mstty sane\e[1m===============\n"
-clear>
+# Recover a terminal left in raw mode / alternate screen.
+printf "\033[?25h\033[?1049l\033[0m"
+stty sane
+clear

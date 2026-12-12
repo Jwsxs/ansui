@@ -5,14 +5,4 @@
 #include "ansui_input.h"
 #include "ansui_render.h"
 
-#include <err.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <sys/ioctl.h>
-#include <termios.h>
-#include <time.h>
-#include <unistd.h>
-
-// === WINDOW
-
-#endif // ANSUI_H
+#endif /* ANSUI_H */

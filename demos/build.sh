@@ -1,50 +1,61 @@
 #!/bin/bash
+# Build and run one demo: ./build.sh rotating_cube.c [--solid] [-s|--save]
+set -u
+
+cd "$(dirname "$0")" || exit 1
 
 if [ "$#" -eq 0 ]; then
-	echo -e "Provide one demo from:"
-	ls .
+	echo "Provide one demo from:"
+	ls ./*.c
 	exit 1
 fi
 
-if [ ! -f "$1" ]; then
-	echo -e "$1 not found."
+DEMO="$1"
+shift
+if [ ! -f "$DEMO" ]; then
+	echo "$DEMO not found."
 	exit 1
 fi
 
-ANSUI_PATH="$(pwd)/../lib/"
+ANSUI_PATH="$(pwd)/../lib"
 SRCS=()
-
 while IFS= read -r -d '' file; do
 	SRCS+=("$file")
-done < <(find "$ANSUI_PATH" -type f \( -name "*.c" -o -name "*.s" -o -name "*.S" \) -print0)
-OBJ=${1%.c}
+done < <(find "$ANSUI_PATH" -type f -name "*.c" -print0)
 
-if [ -f "$OBJ" ]; then
-	echo -e "Cleaning $OBJ"
-	rm "$OBJ"
-fi
+# Hand-written Assembly is x86-64 only; other architectures use the
+# portable C fallbacks in ansui_render.c.
+case "$(uname -m)" in
+x86_64 | amd64)
+	while IFS= read -r -d '' file; do
+		SRCS+=("$file")
+	done < <(find "$ANSUI_PATH" -type f \( -name "*.s" -o -name "*.S" \) -print0)
+	;;
+esac
 
-gcc -g -O0 "$1" "${SRCS[@]}" -I"$ANSUI_PATH" -lm -o "$OBJ" || exit 1
+OBJ="${DEMO%.c}"
+CC="${CC:-cc}"
 
-# in any order: ./build.sh rotating_cube.c --solid -s
+"$CC" -std=c11 -O2 -g -Wall -Wextra -Wpedantic \
+	"$DEMO" "${SRCS[@]}" -I"$ANSUI_PATH" -lm -o "$OBJ" || exit 1
 
 SAVE=0
 RUN_ARGS=()
-for arg in "${@:2}"; do
-	if [ "$arg" = "-s" ] || [ "$arg" = "--save" ]; then
+for arg in "$@"; do
+	if [ "$arg" = "-s" ] || [ "$arg" = "--save" ] || [ "$arg" = "--saved" ]; then
 		SAVE=1
 	else
 		RUN_ARGS+=("$arg")
 	fi
 done
 
-if [ -f "$OBJ" ]; then
-	echo -e "Running \033[1m$1\033[0m ${RUN_ARGS[*]}"
-	./"$OBJ" "${RUN_ARGS[@]}"
-fi
+echo "Running $DEMO ${RUN_ARGS[*]}"
+./"$OBJ" "${RUN_ARGS[@]}"
+STATUS=$?
 
 if [ "$SAVE" -eq 1 ]; then
-	echo -e "Saving \e[1m$OBJ\e[0m"
+	echo "Saving $OBJ"
 else
-	rm ./"$OBJ"
+	rm -f ./"$OBJ"
 fi
+exit "$STATUS"
