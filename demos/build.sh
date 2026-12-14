@@ -1,11 +1,11 @@
 #!/bin/bash
-# Build and run one demo: ./build.sh rotating_cube.c [--solid] [-s|--save]
+# build and run a single demo: ./build.sh rotating_cube.c [--solid] [-s|--save]
 set -u
 
 cd "$(dirname "$0")" || exit 1
 
 if [ "$#" -eq 0 ]; then
-	echo "Provide one demo from:"
+	echo -e "Provide \033[1mone\033[0m demo from:"
 	ls ./*.c
 	exit 1
 fi
@@ -13,7 +13,7 @@ fi
 DEMO="$1"
 shift
 if [ ! -f "$DEMO" ]; then
-	echo "$DEMO not found."
+	echo -e "\033[1m$DEMO not found\033[0m."
 	exit 1
 fi
 
@@ -23,14 +23,15 @@ while IFS= read -r -d '' file; do
 	SRCS+=("$file")
 done < <(find "$ANSUI_PATH" -type f -name "*.c" -print0)
 
-# Hand-written Assembly is x86-64 only; other architectures use the
-# portable C fallbacks in ansui_render.c.
+# x86-64 is handwritten only; other architectures use the portable C fallbacks in ansui_render.c
 case "$(uname -m)" in
-x86_64 | amd64)
-	while IFS= read -r -d '' file; do
-		SRCS+=("$file")
-	done < <(find "$ANSUI_PATH" -type f \( -name "*.s" -o -name "*.S" \) -print0)
-	;;
+	x86_64 | amd64)
+		while IFS= read -r -d '' file; do
+			SRCS+=("$file")
+		done < <(find "$ANSUI_PATH" -type f \( -name "*.s" -o -name "*.S" \) -print0)
+		;;
+	# alguma outra arqutetura que possa ter build próprio,
+	# wip: para compatibilidade
 esac
 
 OBJ="${DEMO%.c}"
@@ -49,12 +50,12 @@ for arg in "$@"; do
 	fi
 done
 
-echo "Running $DEMO ${RUN_ARGS[*]}"
+echo -e "\033[1mRunning $DEMO ${RUN_ARGS[*]}\033[0m"
 ./"$OBJ" "${RUN_ARGS[@]}"
 STATUS=$?
 
 if [ "$SAVE" -eq 1 ]; then
-	echo "Saving $OBJ"
+	echo -e "Saving \033[1m$OBJ\033[0m"
 else
 	rm -f ./"$OBJ"
 fi
