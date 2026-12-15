@@ -6,8 +6,6 @@
 #include <stddef.h>
 #include <unistd.h>
 
-/* Small read-ahead buffer so an escape sequence that arrives in one read()
- * is parsed across successive ansuiGetKey() calls. */
 static unsigned char _ibuf[64];
 static size_t _ibufLen = 0;
 static size_t _ibufPos = 0;
@@ -32,7 +30,7 @@ static int _ipeekByte(void) {
   return b;
 }
 
-/* Parse the rest of a CSI sequence: ESC [ ... final-byte(0x40-0x7e). */
+// puxa o resto da sequência
 static ANSUI_KEY _iparseCsi(void) {
   int params[4] = {0, 0, 0, 0};
   int nparams = 0;
@@ -44,11 +42,10 @@ static ANSUI_KEY _iparseCsi(void) {
         nparams = 1;
       params[nparams - 1] = params[nparams - 1] * 10 + (b - '0');
     } else if (b == ';') {
-      if (nparams < 4)
-        nparams++;
-    } else {
-      break; /* final byte */
-    }
+      if (nparams >= 4) {
+        break;
+      }
+      nparams++;
   }
   if (b < 0)
     return ANSUI_KEY_ESCAPE;
@@ -56,8 +53,8 @@ static ANSUI_KEY _iparseCsi(void) {
   switch (b) {
   case 'A': return ANSUI_KEY_UP;
   case 'B': return ANSUI_KEY_DOWN;
-  case 'C': return ANSUI_KEY_RIGHT;
-  case 'D': return ANSUI_KEY_LEFT;
+  case 'C': return ANSUI_KEY_RIGHT; // data como forward
+  case 'D': return ANSUI_KEY_LEFT; // e backwardds
   case 'H': return ANSUI_KEY_HOME;
   case 'F': return ANSUI_KEY_END;
   case 'P': return ANSUI_KEY_F1;
@@ -91,8 +88,9 @@ static ANSUI_KEY _iparseCsi(void) {
   }
 }
 
-/* Parse an SS3 sequence: ESC O final-byte (arrows / F1-F4 on some terms). */
-static ANSUI_KEY _iparseSs3(void) {
+// mesma tecla para diferentes funções, dependendo  do que é pedido
+// ESC [ # e ESC O #, teclas de funções e teclas de "digitar"
+static ANSUI_KEY _iparseSs3(void) { //  single shift three
   switch (_inextByte()) {
   case 'A': return ANSUI_KEY_UP;
   case 'B': return ANSUI_KEY_DOWN;
@@ -113,7 +111,7 @@ ANSUI_KEY ansuiGetKey(void) {
   if (ch < 0)
     return ANSUI_KEY_NONE;
 
-  if (ch == 27) { /* ESC: maybe a sequence, maybe the Escape key itself */
+  if (ch == 27) {
     int next = _ipeekByte();
     if (next == '[') {
       _inextByte();
@@ -126,6 +124,7 @@ ANSUI_KEY ansuiGetKey(void) {
     return ANSUI_KEY_ESCAPE;
   }
 
+  // "return key" 
   if (ch == '\r')
     return ANSUI_KEY_ENTER;
   if (ch >= 'a' && ch <= 'z')
