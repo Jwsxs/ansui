@@ -16,8 +16,8 @@ static struct termios _ioldt;
 static int _ioldf = 0;
 static int _ihaveOldConfig = 0;
 
-/* Restore the terminal from a signal handler: only async-signal-safe calls
- * (write/tcsetattr/fcntl/close/_exit). */
+// restaura terminal de um signal handler: só chamada assíncrona, e protegida
+// (write/tcsetattr/fcntl/close/_exit)
 static void _irestoreTerminal(void) {
   if (_ifd >= 0) {
     if (_ialtScreen) {
@@ -53,7 +53,7 @@ static int _igetTerminalConfig(void) {
   return 0;
 }
 
-/* Raw-ish input mode: no line buffering, no echo, non-blocking reads. */
+// seta input mode do terminal no modo mais cru: sem buffer, echo e reads sem block
 static int _isetTerminalConfigInputMode(void) {
   struct termios newt = _ioldt;
 
@@ -74,11 +74,15 @@ struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend) {
   _ibackend_type = backend;
   clock_gettime(CLOCK_MONOTONIC, &_ilastTick);
 
-  if (backend & ANSUI_INIT_SDL_BACKEND) {
-    /* Not implemented yet: fail loudly instead of pretending. */
+  /*
+    if (backend & ANSUI_INIT_SDL_BACKEND) {
+    // retorna erro já que SDL NÃO IMPLEMENTADO AINDA
+    // SDL: para TERMINAL E JANELA 
     if (!(backend & ANSUI_INIT_TERMINAL_BACKEND))
       return NULL;
   }
+  */
+  
   if (!(backend & ANSUI_INIT_TERMINAL_BACKEND))
     return NULL;
 
@@ -95,7 +99,7 @@ struct winsize *ansuiInit(ANSUI_BACKEND_TYPE backend) {
     return NULL;
   }
 
-  /* Never leave the user's terminal raw/hidden if we die. */
+  // tenta retornar o modo, não deixa terminal no modo cru
   struct sigaction sa;
   memset(&sa, 0, sizeof(sa));
   sa.sa_handler = _isignalHandler;
@@ -133,12 +137,13 @@ ANSUI_STATUS ansuiInitFlags(ANSUI_FLAG flag) { return ansuiInitFlag(flag); }
 
 ANSUI_STATUS ansuiQuit(void) {
   if (!_iinitialized && _ifd < 0)
-    return ANSUI_STATUS_SUCCESS;
+    return ANSUI_STATUS_SUCCESS; //só resta retornar sucesso
 
   _irestoreTerminal();
 
   if (_ifd >= 0)
     close(_ifd);
+  
   _ifd = -1;
   _iinitialized = 0;
   _iinputMode = 0;
