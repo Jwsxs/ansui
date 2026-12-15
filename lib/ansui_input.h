@@ -1,10 +1,6 @@
 #ifndef ANSUI_INPUT_H
 #define ANSUI_INPUT_H
 
-/* Keys are reported as input events, not physical key positions: a terminal
- * cannot tell us when a key is released. Letters are always reported in
- * uppercase, digits and punctuation as their ASCII code, and special keys
- * (arrows, function keys, ...) as values above 1000. */
 typedef enum ANSUI_KEY {
   ANSUI_KEY_NONE = 0,
   ANSUI_KEY_TAB = 9,
@@ -65,8 +61,7 @@ typedef enum ANSUI_KEY {
   ANSUI_KEY_F12,
 } ANSUI_KEY;
 
-/* Non-blocking: returns ANSUI_KEY_NONE when no key is waiting. Requires
- * ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT). */
+// ANSUI_INIT_FLAG_TERMINAL_INPUT -> retorna NONE se nada for pressionado
 ANSUI_KEY ansuiGetKey(void);
 
 #endif /* ANSUI_INPUT_H */
