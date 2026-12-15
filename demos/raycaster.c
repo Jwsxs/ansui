@@ -2,7 +2,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
-#include <unistd.h>
 
 // 0 = empty, other digits = distinct wall types (each gets its own shade pair)
 static int map[10][10] = {
@@ -27,8 +26,10 @@ static ANSUI_PIXEL_BG_COLOR wall_shade[5][2] = {
     {BG_MAGENTA, BG_BRIGHTMAGENTA},
 };
 
-int main() {
+int main(void) {
   struct winsize *ws = ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
+  if (!ws || ws->ws_col < 8 || ws->ws_row < 4)
+    return 1;
   ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT | ANSUI_INIT_FLAG_TERMINAL_DEBUG);
 
   ANSUI_CANVAS *canvas = ansuiCreateCanvas();
@@ -43,7 +44,7 @@ int main() {
 
   float px = 1.5f, py = 1.5f;    // player position, in map cells — map[1][1] is a verified-open (0) cell
   float dir = 0.0f;              // facing angle, radians
-  const float FOV = M_PI / 3.0f; // 60 degrees
+  const float FOV = 3.14159265358979323846f / 3.0f; // 60 degrees
   const float MOVE_SPEED = 0.12f;
   const float TURN_SPEED = 0.08f;
   const float MAX_DEPTH = 16.0f;
@@ -51,21 +52,21 @@ int main() {
   int running = 1;
   while (running) {
     ANSUI_KEY k = ansuiGetKey();
-    if (k == ANSUI_KEY_Q)
+    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
       running = 0;
 
     float nx = px, ny = py;
-    if (k == ANSUI_KEY_W) {
+    if (k == ANSUI_KEY_W || k == ANSUI_KEY_UP) {
       nx += cosf(dir) * MOVE_SPEED;
       ny += sinf(dir) * MOVE_SPEED;
     }
-    if (k == ANSUI_KEY_S) {
+    if (k == ANSUI_KEY_S || k == ANSUI_KEY_DOWN) {
       nx -= cosf(dir) * MOVE_SPEED;
       ny -= sinf(dir) * MOVE_SPEED;
     }
-    if (k == ANSUI_KEY_A)
+    if (k == ANSUI_KEY_A || k == ANSUI_KEY_LEFT)
       dir -= TURN_SPEED;
-    if (k == ANSUI_KEY_D)
+    if (k == ANSUI_KEY_D || k == ANSUI_KEY_RIGHT)
       dir += TURN_SPEED;
 
     int inx = (int)nx, iny = (int)ny;
@@ -120,8 +121,7 @@ int main() {
     }
 
     ansuiDrawWindow(canvas, win);
-    ansuiRender(canvas);
-    usleep(16666);
+    ansuiRender(canvas); /* frame pacing is handled by the library */
   }
 
   ansuiDestroyWindow(win);

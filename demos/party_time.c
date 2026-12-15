@@ -1,7 +1,6 @@
 #include "ansui.h"
 #include <stdlib.h>
-#include <sys/ioctl.h>
-#include <unistd.h>
+#include <time.h>
 
 #define N_OBJECTS 24
 
@@ -30,8 +29,11 @@ static float frand(float lo, float hi) {
   return lo + (hi - lo) * ((float)rand() / (float)RAND_MAX);
 }
 
-int main() {
+int main(void) {
+  srand((unsigned)time(NULL));
   struct winsize *ws = ansuiInit(ANSUI_INIT_TERMINAL_BACKEND);
+  if (!ws || ws->ws_col < 8 || ws->ws_row < 4)
+    return 1;
   ansuiInitFlag(ANSUI_INIT_FLAG_TERMINAL_INPUT | ANSUI_INIT_FLAG_TERMINAL_DEBUG);
 
   ANSUI_CANVAS *canvas = ansuiCreateCanvas();
@@ -44,15 +46,6 @@ int main() {
   ANSUI_WINDOW *win = ansuiCreateWindow(win_cfg, ANSUI_WINDOW_FLAG_NONE);
   win->x = 0;
   win->y = 0;
-
-  // Registering the window with the canvas up front (rather than relying on
-  // the first ansuiDrawWindow call to do it) guarantees canvas->win_amnt >= 1
-  // before the first ansuiDrawObject call, since ansuiDrawObject refuses to
-  // stamp when no window is registered yet.
-  canvas->win_arr = malloc(sizeof(ANSUI_WINDOW *));
-  canvas->win_arr[0] = win;
-  canvas->win_amnt = 1;
-  win->curnt_canvas = canvas;
 
   Bouncer swarm[N_OBJECTS];
   for (int i = 0; i < N_OBJECTS; i++) {
@@ -81,7 +74,8 @@ int main() {
 
   int running = 1;
   while (running) {
-    if (ansuiGetKey() == ANSUI_KEY_Q)
+    ANSUI_KEY k = ansuiGetKey();
+    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
       running = 0;
 
     ansuiBeginFrame(win);
@@ -109,9 +103,7 @@ int main() {
     }
 
     ansuiDrawWindow(canvas, win);
-    ansuiRender(canvas);
-
-    usleep(16666);
+    ansuiRender(canvas); /* frame pacing is handled by the library */
   }
 
   for (int i = 0; i < N_OBJECTS; i++)
