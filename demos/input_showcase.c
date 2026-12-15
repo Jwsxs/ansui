@@ -12,8 +12,9 @@ int main(void) {
   while (running) {
     ANSUI_KEY ch = ansuiGetKey();
 
-    if (ch == ANSUI_KEY_Q || ch == ANSUI_KEY_ESCAPE)
+    if (ch == ANSUI_KEY_Q) {
       running = 0;
+    }
 
     if (ch != ANSUI_KEY_NONE) {
       if (ch >= 32 && ch < 127)

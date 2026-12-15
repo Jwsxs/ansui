@@ -75,7 +75,7 @@ int main(void) {
   int running = 1;
   while (running) {
     ANSUI_KEY k = ansuiGetKey();
-    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
+    if (k == ANSUI_KEY_Q)
       running = 0;
 
     ansuiBeginFrame(win);

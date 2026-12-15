@@ -1,21 +1,26 @@
 #include "ansui.h"
 #include <math.h>
 #include <stdlib.h>
+#include <time.h>
 #include <sys/ioctl.h>
 
-// 0 = empty, other digits = distinct wall types (each gets its own shade pair)
-static int map[10][10] = {
-    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-    {1, 0, 0, 0, 0, 2, 0, 0, 0, 1},
-    {1, 0, 3, 0, 0, 2, 0, 3, 0, 1},
-    {1, 0, 3, 0, 0, 0, 0, 3, 0, 1},
-    {1, 0, 0, 0, 4, 4, 0, 0, 0, 1},
-    {1, 0, 0, 0, 4, 4, 0, 0, 0, 1},
-    {1, 0, 3, 0, 0, 0, 0, 3, 0, 1},
-    {1, 0, 3, 0, 0, 2, 0, 3, 0, 1},
-    {1, 0, 0, 0, 0, 2, 0, 0, 0, 1},
-    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
-};
+#define MAP_WIDTH 50
+#define MAP_HEIGHT 50
+
+static int map[MAP_HEIGHT][MAP_WIDTH];
+
+static void buildMap(int (*map)[MAP_WIDTH]) {
+	for (int h = 0; h < MAP_HEIGHT; h++) {
+		for (int w = 0; w < MAP_WIDTH; w++) {
+			if (h == 0 || h == MAP_HEIGHT - 1 || w == 0 || w == MAP_WIDTH - 1) {
+				map[h][w] = 1;
+			} else {
+				map[h][w] = (rand() % 6 == 0) ? 1 + rand() % 4 : 0;
+			}
+		}
+	}
+	map[1][1] = 0;
+}
 
 // far/near shade for each wall type (1..4), indexed [type][0]=far [1]=near
 static ANSUI_PIXEL_BG_COLOR wall_shade[5][2] = {
@@ -49,10 +54,13 @@ int main(void) {
   const float TURN_SPEED = 0.08f;
   const float MAX_DEPTH = 16.0f;
 
+  srand((unsigned)time(NULL)); // reseta seed pra rand()
+  buildMap(map);
+
   int running = 1;
   while (running) {
     ANSUI_KEY k = ansuiGetKey();
-    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
+    if (k == ANSUI_KEY_Q)
       running = 0;
 
     float nx = px, ny = py;
@@ -70,7 +78,7 @@ int main(void) {
       dir += TURN_SPEED;
 
     int inx = (int)nx, iny = (int)ny;
-    if (inx >= 0 && inx < 10 && iny >= 0 && iny < 10 && map[iny][inx] == 0) {
+    if (inx >= 0 && inx < MAP_WIDTH && iny >= 0 && iny < MAP_HEIGHT && map[iny][inx] == 0) {
       // simple AABB-free collision: only walk into empty, in-bounds cells
       px = nx;
       py = ny;
@@ -88,9 +96,11 @@ int main(void) {
         dist += 0.02f;
         int tx = (int)(px + rdx * dist);
         int ty = (int)(py + rdy * dist);
-        if (tx < 0 || tx >= 10 || ty < 0 || ty >= 10 || map[ty][tx] != 0) {
+	int out = tx < 0 || tx >= MAP_WIDTH || ty < 0 || ty >= MAP_HEIGHT;
+
+        if ( out || map[ty][tx] != 0) {
           hit = 1;
-          wall_type = (tx < 0 || tx >= 10 || ty < 0 || ty >= 10) ? 1 : map[ty][tx];
+          wall_type = out ? 1 : map[ty][tx];
         }
       }
 

@@ -46,7 +46,9 @@ static ANSUI_KEY _iparseCsi(void) {
         break;
       }
       nparams++;
+    }
   }
+
   if (b < 0)
     return ANSUI_KEY_ESCAPE;
 

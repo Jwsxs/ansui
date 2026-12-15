@@ -177,8 +177,7 @@ int main(int argc, char **argv) {
   win->y = 0;
 
   // Only the solid mode needs a depth buffer, so only allocate it when asked for.
-  float *depth =
-      solid ? malloc(sizeof(float) * (size_t)cfg->w * (size_t)cfg->h) : NULL;
+  float *depth = solid ? malloc(sizeof(float) * (size_t)cfg->w * (size_t)cfg->h) : NULL;
   if (solid && !depth)
     return 1;
 
@@ -196,7 +195,7 @@ int main(int argc, char **argv) {
   int running = 1;
   while (running) {
     ANSUI_KEY k = ansuiGetKey();
-    if (k == ANSUI_KEY_Q || k == ANSUI_KEY_ESCAPE)
+    if (k == ANSUI_KEY_Q)
       break;
 
     clear_pxa(win, solid ? COLOR_RESET : BG_BLACK);
